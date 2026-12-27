@@ -42,6 +42,7 @@ describe("courseService", () => {
         "New Course",
         "new-course",
         "A brand new course",
+        "Test sales copy",
         base.instructor.id,
         base.category.id,
         null
@@ -51,6 +52,7 @@ describe("courseService", () => {
       expect(course.title).toBe("New Course");
       expect(course.slug).toBe("new-course");
       expect(course.description).toBe("A brand new course");
+      expect(course.salesCopy).toBe("Test sales copy");
       expect(course.instructorId).toBe(base.instructor.id);
       expect(course.categoryId).toBe(base.category.id);
       expect(course.status).toBe(schema.CourseStatus.Draft);
@@ -62,6 +64,7 @@ describe("courseService", () => {
         "With Image",
         "with-image",
         "Has a cover",
+        "Test sales copy",
         base.instructor.id,
         base.category.id,
         "https://example.com/cover.jpg"
@@ -104,7 +107,7 @@ describe("courseService", () => {
     });
 
     it("returns multiple courses", () => {
-      createCourse("Second", "second", "desc", base.instructor.id, base.category.id, null);
+      createCourse("Second", "second", "desc", "Test sales copy", base.instructor.id, base.category.id, null);
       const all = getAllCourses();
       expect(all).toHaveLength(2);
     });
@@ -188,7 +191,7 @@ describe("courseService", () => {
 
   describe("getPublishedCourses", () => {
     it("returns only published courses", () => {
-      createCourse("Draft", "draft", "desc", base.instructor.id, base.category.id, null);
+      createCourse("Draft", "draft", "desc", "Test sales copy", base.instructor.id, base.category.id, null);
       // base.course is published, new course is draft
       const published = getPublishedCourses();
       expect(published).toHaveLength(1);
@@ -206,7 +209,7 @@ describe("courseService", () => {
     });
 
     it("transitions from draft to published", () => {
-      const draft = createCourse("Draft", "draft", "desc", base.instructor.id, base.category.id, null);
+      const draft = createCourse("Draft", "draft", "desc", "Test sales copy", base.instructor.id, base.category.id, null);
       const result = updateCourseStatus(draft.id, schema.CourseStatus.Published);
       expect(result!.status).toBe(schema.CourseStatus.Published);
     });
@@ -234,7 +237,7 @@ describe("courseService", () => {
     });
 
     it("filters by search term in title", () => {
-      createCourse("JavaScript Basics", "js-basics", "Learn JS", base.instructor.id, base.category.id, null);
+      createCourse("JavaScript Basics", "js-basics", "Learn JS", "Test sales copy", base.instructor.id, base.category.id, null);
 
       const results = buildCourseQuery("JavaScript", null, null, null, 10, 0);
       // Only the draft JS course, not the published Test Course
@@ -244,7 +247,7 @@ describe("courseService", () => {
     });
 
     it("filters by search term in description", () => {
-      createCourse("Intro", "intro", "Learn Python programming", base.instructor.id, base.category.id, null);
+      createCourse("Intro", "intro", "Learn Python programming", "Test sales copy", base.instructor.id, base.category.id, null);
 
       const results = buildCourseQuery("Python", null, null, null, 10, 0);
       expect(results).toHaveLength(1);
@@ -252,7 +255,7 @@ describe("courseService", () => {
     });
 
     it("filters by status", () => {
-      createCourse("Draft", "draft-c", "desc", base.instructor.id, base.category.id, null);
+      createCourse("Draft", "draft-c", "desc", "Test sales copy", base.instructor.id, base.category.id, null);
 
       const published = buildCourseQuery(null, null, schema.CourseStatus.Published, null, 10, 0);
       expect(published).toHaveLength(1);
@@ -269,7 +272,7 @@ describe("courseService", () => {
         .values({ name: "Design", slug: "design" })
         .returning()
         .get();
-      createCourse("Design 101", "design-101", "desc", base.instructor.id, designCat.id, null);
+      createCourse("Design 101", "design-101", "desc", "Test sales copy", base.instructor.id, designCat.id, null);
 
       const results = buildCourseQuery(null, "design", null, null, 10, 0);
       expect(results).toHaveLength(1);
@@ -277,7 +280,7 @@ describe("courseService", () => {
     });
 
     it("combines search and status filters", () => {
-      createCourse("Test Draft", "test-draft", "desc", base.instructor.id, base.category.id, null);
+      createCourse("Test Draft", "test-draft", "desc", "Test sales copy", base.instructor.id, base.category.id, null);
 
       const results = buildCourseQuery("Test", null, schema.CourseStatus.Published, null, 10, 0);
       expect(results).toHaveLength(1);
@@ -285,15 +288,15 @@ describe("courseService", () => {
     });
 
     it("respects limit", () => {
-      createCourse("Second", "second", "desc", base.instructor.id, base.category.id, null);
-      createCourse("Third", "third", "desc", base.instructor.id, base.category.id, null);
+      createCourse("Second", "second", "desc", "Test sales copy", base.instructor.id, base.category.id, null);
+      createCourse("Third", "third", "desc", "Test sales copy", base.instructor.id, base.category.id, null);
 
       const results = buildCourseQuery(null, null, null, null, 2, 0);
       expect(results).toHaveLength(2);
     });
 
     it("respects offset", () => {
-      createCourse("Second", "second", "desc", base.instructor.id, base.category.id, null);
+      createCourse("Second", "second", "desc", "Test sales copy", base.instructor.id, base.category.id, null);
 
       const all = buildCourseQuery(null, null, null, null, 10, 0);
       const offset = buildCourseQuery(null, null, null, null, 10, 1);
@@ -301,8 +304,8 @@ describe("courseService", () => {
     });
 
     it("sorts by title", () => {
-      createCourse("Alpha Course", "alpha", "desc", base.instructor.id, base.category.id, null);
-      createCourse("Zeta Course", "zeta", "desc", base.instructor.id, base.category.id, null);
+      createCourse("Alpha Course", "alpha", "desc", "Test sales copy", base.instructor.id, base.category.id, null);
+      createCourse("Zeta Course", "zeta", "desc", "Test sales copy", base.instructor.id, base.category.id, null);
 
       const results = buildCourseQuery(null, null, null, "title", 10, 0);
       expect(results[0].title).toBe("Alpha Course");
